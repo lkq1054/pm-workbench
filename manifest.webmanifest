@@ -1,0 +1,38 @@
+{
+  "name": "产品经理工作台",
+  "short_name": "PM 工作台",
+  "description": "面向 AI / 工具类产品经理的个人工作台：每日计划、项目看板、需求池、竞品雷达、AI 学习、设计审美、用户心理。数据全部保存在本地浏览器。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f8ff",
+  "theme_color": "#f7f8ff",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "每日计划", "url": "./?p=daily" },
+    { "name": "项目看板", "url": "./?p=project" },
+    { "name": "灵感与需求", "url": "./?p=idea" }
+  ]
+}

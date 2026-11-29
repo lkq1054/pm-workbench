@@ -1,0 +1,18 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 备份文件（本地导出的工作台数据，含个人内容，不要上传）
+工作台备份-*.json
+*.backup.json
+
+# 临时与测试
+*.log
+_node_modules/
+node_modules/
+_p2/
+_profile/
+.tmp/
