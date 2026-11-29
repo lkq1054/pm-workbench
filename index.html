@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>产品经理工作台</title>
+<meta name="theme-color" content="#f7f8ff">
+<meta name="description" content="面向 AI / 工具类产品经理的个人工作台：每日计划、项目看板、需求池、竞品雷达、AI 学习、设计审美、用户心理。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b6cff'/%3E%3Cpath d='M9 11h14M9 16h9M9 21h6' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PM 工作台">
+<style>
+:root{
+  --accent:#5b6cff;
+  --accent2:#8b5cf6;
+  --accent-soft:rgba(91,108,255,.12);
+  --bg1:#f7f8ff;
+  --bg2:#eef1ff;
+  --card:rgba(255,255,255,.66);
+  --card-2:rgba(255,255,255,.9);
+  --radius:18px;
+  --muted:#7b8199;
+  --text:#1b2036;
+  --line:rgba(27,32,54,.08);
+  --shadow:0 20px 44px -30px rgba(40,50,120,.55);
+  --ok:#10b981;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(900px 520px at 8% -12%, #e4e8ff 0%, transparent 60%),
+    radial-gradient(760px 460px at 96% 4%, #efe6ff 0%, transparent 55%),
+    linear-gradient(155deg,var(--bg1),var(--bg2) 55%,#f6f3ff);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(27,32,54,.13);border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.b1{width:420px;height:420px;background:#c7d2fe;top:-120px;left:-80px}
+.b2{width:360px;height:360px;background:#ddd6fe;bottom:-100px;right:-60px}
+.b3{width:300px;height:300px;background:#bfdbfe;top:44%;left:58%;opacity:.4}
+
+/* ============ 侧栏 ============ */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:232px;z-index:30;
+  background:rgba(255,255,255,.62);
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:20px 14px 14px;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px 20px}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 10px 22px -10px var(--accent);
+}
+.brand h1{font-size:15px;font-weight:700;letter-spacing:.2px;line-height:1.25}
+.brand .tiny{font-size:10.5px;color:var(--muted);letter-spacing:.4px;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:12px;
+  cursor:pointer;font-size:13.5px;color:#414865;transition:.18s;user-select:none;position:relative;
+}
+.nav-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85;flex:none}
+.nav-item:hover{background:rgba(255,255,255,.72);color:var(--text)}
+.nav-item.active{
+  background:linear-gradient(120deg,var(--accent),var(--accent2));
+  color:#fff;box-shadow:0 12px 24px -14px var(--accent);
+}
+.nav-item.active svg{opacity:1}
+.nav-item .dot{
+  position:absolute;right:11px;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);opacity:0;
+}
+.nav-item.active .dot{opacity:0}
+.side-foot{margin-top:auto;padding:10px 6px 4px;border-top:1px solid var(--line)}
+.side-foot .row1{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.side-foot .live{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.side-foot p{font-size:10.5px;color:#a2a8bd;margin-top:6px;line-height:1.5}
+
+/* ============ 主区 ============ */
+.main{margin-left:232px;min-height:100vh;position:relative;z-index:10}
+.topbar{display:none}
+.wrap{max-width:1060px;margin:0 auto;padding:26px 26px 96px}
+.page{display:none}
+.page.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h2{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.page-head .sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+.head-actions{display:flex;gap:8px;align-items:center}
+
+.glass{
+  background:var(--card);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.card{padding:18px 20px;margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-head h3{font-size:14.5px;font-weight:650}
+.sm-h{font-size:13px;font-weight:650;margin-bottom:8px}
+
+h2{letter-spacing:-.4px}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* 按钮 */
+.btn{
+  background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border:none;
+  border-radius:11px;padding:9px 15px;font-size:13px;font-weight:550;cursor:pointer;
+  transition:.18s;font-family:inherit;box-shadow:0 10px 20px -14px var(--accent);
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn:active{transform:none}
+.btn.ghost{background:rgba(255,255,255,.75);color:#3a4160;border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:#fff;border-color:rgba(91,108,255,.35);color:var(--accent)}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid rgba(239,68,68,.25);box-shadow:none}
+
+input,textarea{
+  font-family:inherit;font-size:13.5px;color:var(--text);
+  border:1px solid var(--line);border-radius:11px;padding:10px 13px;
+  background:rgba(255,255,255,.8);outline:none;transition:.18s;width:100%;
+}
+input:focus,textarea:focus{border-color:rgba(91,108,255,.5);box-shadow:0 0 0 4px rgba(91,108,255,.1);background:#fff}
+textarea{resize:vertical;min-height:96px;line-height:1.7}
+input::placeholder,textarea::placeholder{color:#a8aec4}
+
+.add-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.add-row input{flex:1}
+.add-row .btn{flex:none;white-space:nowrap}
+
+/* 徽标 / 标签 */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:5px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-weight:550}
+.badge.soft{background:rgba(27,32,54,.05);color:var(--muted);font-weight:400}
+.badge.ok{background:rgba(16,185,129,.12);color:#0d9f74}
+.tag{font-size:10.5px;padding:3px 8px;border-radius:7px;background:rgba(27,32,54,.05);color:#616a86;white-space:nowrap}
+.tag.accent{background:var(--accent-soft);color:var(--accent)}
+.tag.ok{background:rgba(16,185,129,.13);color:#0d9f74}
+.tag.warn{background:rgba(245,158,11,.15);color:#b4720a}
+.tag.danger{background:rgba(239,68,68,.12);color:#d33}
+
+/* 环形进度 */
+.ring{transform:rotate(-90deg)}
+.ring .bg{fill:none;stroke:rgba(27,32,54,.07)}
+.ring .fg{fill:none;stroke:url(#gradRing);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.ring-txt{position:absolute;font-size:13px;font-weight:700;color:var(--text)}
+.ring-txt small{font-size:9px;font-weight:500;color:var(--muted)}
+
+/* ============ 每日计划 ============ */
+.hero{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.hero-left{display:flex;align-items:center;gap:16px}
+.hero-num{font-size:34px;font-weight:750;letter-spacing:-1.4px;line-height:1}
+.hero-num .hero-of{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.hero-right{flex:1;min-width:220px;text-align:right}
+.hero-right .pill-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.hero-note{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+.todo{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;
+  background:rgba(255,255,255,.55);margin-bottom:8px;transition:.18s;border:1px solid transparent;
+}
+.todo:hover{background:#fff;border-color:var(--line)}
+.todo .cb{
+  width:21px;height:21px;border-radius:7px;border:1.6px solid rgba(91,108,255,.45);
+  cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:12px;transition:.18s;
+}
+.todo .cb:hover{border-color:var(--accent);background:rgba(91,108,255,.08)}
+.todo.done .cb{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.todo .txt{flex:1;font-size:13.5px;line-height:1.5;cursor:pointer}
+.todo.done .txt{text-decoration:line-through;color:#a0a6bb}
+.todo .del{
+  opacity:0;color:#b8bdd0;cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px;transition:.15s;
+}
+.todo:hover .del{opacity:1}
+.todo .del:hover{color:var(--danger);background:rgba(239,68,68,.07)}
+
+/* ============ 项目 ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stat-card .num{font-size:22px;font-weight:750;letter-spacing:-.8px;line-height:1.1}
+.stat-card .lbl{font-size:11.5px;color:var(--muted);margin-top:3px}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kcol{background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:12px;min-height:120px;transition:.18s}
+.kcol.over{background:rgba(91,108,255,.09);border-color:rgba(91,108,255,.35)}
+.kcol-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+.kcol-head .t{font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:7px}
+.kcol-head .n{font-size:11px;color:var(--muted);background:rgba(255,255,255,.8);border-radius:20px;padding:2px 7px}
+.kcol-head .add{border:none;background:none;cursor:pointer;color:#9ba2b8;font-size:16px;line-height:1;padding:2px 4px;border-radius:6px}
+.kcol-head .add:hover{color:var(--accent);background:var(--accent-soft)}
+.dotc{width:7px;height:7px;border-radius:50%}
+.p-card{
+  background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.9);border-radius:13px;
+  padding:12px 13px;margin-bottom:9px;cursor:grab;transition:.18s;
+}
+.p-card:hover{box-shadow:0 14px 26px -20px rgba(40,50,120,.6);transform:translateY(-1px)}
+.p-card.dragging{opacity:.45;cursor:grabbing}
+.p-card .ttl{font-size:13px;font-weight:600;line-height:1.45;margin-bottom:8px}
+.p-card .metaline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.p-card .bar{height:5px}
+.p-card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.p-card .foot .d{font-size:10.5px;color:#a2a8bd}
+.p-card .acts{display:flex;gap:4px;opacity:0;transition:.15s}
+.p-card:hover .acts{opacity:1}
+.icon-btn{border:none;background:rgba(27,32,54,.04);border-radius:7px;width:24px;height:24px;cursor:pointer;color:#6b7290;font-size:12px;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.bar{height:6px;border-radius:8px;background:rgba(27,32,54,.07);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+
+/* ============ 灵感 ============ */
+.g-idea{display:grid;grid-template-columns:.92fr 1.08fr;gap:16px;align-items:start}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  font-size:11.5px;padding:5px 11px;border-radius:20px;cursor:pointer;user-select:none;
+  background:rgba(255,255,255,.75);border:1px solid var(--line);color:#5c6482;transition:.15s;
+}
+.chip:hover{border-color:rgba(91,108,255,.4);color:var(--accent)}
+.chip.on{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 8px 16px -12px var(--accent)}
+.idea{padding:12px 13px;background:rgba(255,255,255,.58);border-radius:12px;margin-bottom:8px;border:1px solid transparent;transition:.15s}
+.idea:hover{background:#fff;border-color:var(--line)}
+.idea .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.idea .d{font-size:10.5px;color:#a2a8bd}
+.idea .txt{font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.idea .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+
+/* ============ 订阅卡片 ============ */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hot-card{padding:16px 17px;position:relative;overflow:hidden}
+.hot-card .rank{
+  position:absolute;top:0;right:0;font-size:11px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));padding:4px 10px;border-radius:0 18px 0 12px;
+}
+.hot-card .src{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.hot-card .ttl{font-size:14px;font-weight:650;line-height:1.5;margin-bottom:10px;padding-right:34px}
+.hot-card .sec{font-size:10.5px;font-weight:650;color:var(--accent);letter-spacing:.4px;margin:9px 0 5px}
+.hot-card ul{margin-left:16px;font-size:12.5px;line-height:1.75;color:#454c69}
+.hot-card .tip{font-size:12.5px;line-height:1.7;color:#454c69;background:rgba(91,108,255,.06);border-left:2px solid var(--accent);padding:8px 10px;border-radius:0 8px 8px 0}
+.hot-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.link{color:var(--accent);font-size:11.5px;cursor:pointer;font-weight:550;text-decoration:none}
+.link:hover{text-decoration:underline}
+
+/* ============ 学习 ============ */
+.g2{display:grid;grid-template-columns:1.06fr .94fr;gap:16px;align-items:start}
+.newslist{display:flex;flex-direction:column;gap:7px}
+.news-item{padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.55);transition:.15s;border:1px solid transparent}
+.news-item:hover{background:#fff;border-color:var(--line)}
+.news-item .ttl{font-size:12.5px;line-height:1.6;font-weight:550;margin-bottom:4px}
+.news-item .meta{display:flex;justify-content:space-between;align-items:center}
+.news-item .meta .s{font-size:10.5px;color:#a2a8bd}
+.course{padding:13px;border-radius:13px;background:rgba(255,255,255,.58);margin-bottom:9px;border:1px solid transparent}
+.course:hover{background:#fff;border-color:var(--line)}
+.course .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;gap:8px}
+.course .nm{font-size:13px;font-weight:600}
+.course .bar{margin-top:8px;height:5px}
+.course .foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
+.course .foot .d{font-size:10.5px;color:#a2a8bd}
+.cal-wrap{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .hd{font-size:9.5px;color:#a8aec4;text-align:center;padding-bottom:2px}
+.cal .d{
+  aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,.55);
+  font-size:10px;display:flex;align-items:center;justify-content:center;color:#b0b6cb;
+}
+.cal .d.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600;box-shadow:0 6px 12px -8px var(--accent)}
+.cal .d.today{outline:2px solid rgba(91,108,255,.55);outline-offset:1px;color:var(--accent);font-weight:700}
+.cal .d.on.today{color:#fff}
+.cal .d.pad{background:transparent}
+.cal-legend{display:flex;gap:12px;margin-top:9px;font-size:10.5px;color:var(--muted)}
+.cal-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
+
+/* ============ 审美 ============ */
+.aes-hero{background:linear-gradient(135deg,rgba(91,108,255,.09),rgba(139,92,246,.07));border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid rgba(91,108,255,.14)}
+.aes-hero h3{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:5px}
+.aes-hero .feat{font-size:12.5px;color:#5c6482;line-height:1.7}
+.swatch{display:flex;gap:7px;margin:12px 0 10px}
+.swatch i{width:34px;height:34px;border-radius:9px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);position:relative}
+.aes-row{display:flex;gap:10px;font-size:12px;line-height:1.7;margin-top:7px}
+.aes-row .k{color:#9ba2b8;flex:none;width:62px}
+.aes-row .v{color:#454c69}
+.fav-item{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.55);margin-bottom:6px;font-size:12.5px}
+.fav-item .x{cursor:pointer;color:#c2c7d6;font-size:14px}
+.fav-item .x:hover{color:var(--danger)}
+
+/* ============ 心理 ============ */
+.psy-hero{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(91,108,255,.06));border:1px solid rgba(139,92,246,.15);border-radius:14px;padding:16px;margin-bottom:10px}
+.psy-hero .d{font-size:11px;color:var(--muted);margin-bottom:6px}
+.psy-hero h3{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:8px}
+.psy-hero p{font-size:13px;line-height:1.85;color:#454c69}
+.psy-hero .qs{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(139,92,246,.22);font-size:12px;color:#6b5b95;line-height:1.75}
+.timeline{position:relative;padding-left:16px;margin-top:6px}
+.timeline::before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:1.5px;background:linear-gradient(180deg,rgba(91,108,255,.35),rgba(27,32,54,.06))}
+.tl-item{position:relative;padding:0 0 14px 0}
+.tl-item::before{content:"";position:absolute;left:-16px;top:5px;width:7px;height:7px;border-radius:50%;background:#fff;border:1.5px solid rgba(91,108,255,.5)}
+.tl-item .d{font-size:10.5px;color:#a2a8bd;margin-bottom:3px}
+.tl-item .t{font-size:12.5px;font-weight:600;line-height:1.55;margin-bottom:3px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tl-item .t:hover{color:var(--accent)}
+.tl-item .b{font-size:12px;color:#6b7290;line-height:1.7}
+.topic{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.55);margin-bottom:7px;border:1px solid transparent;transition:.15s}
+.topic:hover{background:#fff;border-color:var(--line)}
+.topic .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topic .n{font-size:12.5px;font-weight:600}
+.topic .note{font-size:11.5px;color:#868da6;line-height:1.65;margin-top:5px;padding-left:1px;white-space:pre-wrap}
+.topic .acts{display:flex;gap:4px;opacity:0;transition:.15s}
+.topic:hover .acts{opacity:1}
+.feeling{margin-top:12px}
+.feeling textarea{min-height:64px;font-size:12.5px}
+
+/* ============ 悬浮总览 ============ */
+.fab{
+  position:fixed;right:20px;bottom:20px;z-index:40;width:60px;height:60px;border-radius:50%;
+  border:none;cursor:pointer;padding:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 16px 32px -12px rgba(91,108,255,.75);
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.fab:hover{transform:translateY(-2px) scale(1.03)}
+.fab .pct{position:absolute;font-size:11.5px;font-weight:700;color:#fff}
+.panel{
+  position:fixed;right:20px;bottom:92px;z-index:41;width:306px;padding:16px 17px;display:none;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 26px 60px -26px rgba(40,50,120,.55);
+}
+.panel.show{display:block;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.panel h3{font-size:13.5px;margin-bottom:2px}
+.panel .pd{font-size:10.5px;color:var(--muted);margin-bottom:10px}
+.ov-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ov-item:last-child{border-bottom:none}
+.ov-item .l{color:#5c6482;display:flex;align-items:center;gap:6px}
+.ov-item .v{font-weight:650;font-size:11.5px;color:var(--text)}
+.ov-item .v.dim{color:#a8aec4;font-weight:400}
+.ov-bar{width:46px;height:4px;border-radius:4px;background:rgba(27,32,54,.07);overflow:hidden;flex:none}
+.ov-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+/* ============ 弹窗 / 提示 ============ */
+.modal-mask{
+  position:fixed;inset:0;z-index:60;background:rgba(24,28,48,.32);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-mask.show{display:flex;animation:fade .18s ease}
+.modal{
+  width:100%;max-width:420px;background:rgba(255,255,255,.95);border-radius:20px;
+  padding:20px;box-shadow:0 36px 80px -30px rgba(20,26,60,.6);
+  border:1px solid rgba(255,255,255,.9);animation:pop .2s ease;max-height:88vh;overflow:auto;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{font-size:16px;font-weight:700}
+.modal-head .x{border:none;background:rgba(27,32,54,.05);width:26px;height:26px;border-radius:8px;cursor:pointer;color:#7b8199;font-size:12px}
+.modal-head .x:hover{background:rgba(27,32,54,.1)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:550}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.timer-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.timer-time{font-size:34px;font-weight:750;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;margin:12px 0 4px}
+.dur-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:14px}
+.dur-pick button{padding:12px 0;border-radius:11px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#3a4160;transition:.15s}
+.dur-pick button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);z-index:80;
+  background:rgba(27,32,54,.92);color:#fff;font-size:12.5px;padding:11px 18px;border-radius:11px;
+  opacity:0;pointer-events:none;transition:.25s;backdrop-filter:blur(10px);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.5);max-width:86vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;padding:26px 10px;font-size:12.5px;color:#a8aec4;line-height:1.8}
+
+/* ============ 备份 ============ */
+.backup-btn{
+  width:100%;margin-bottom:10px;padding:8px 10px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(255,255,255,.7);
+  font-family:inherit;font-size:11.5px;color:#4a5170;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+}
+.backup-btn:hover{border-color:rgba(91,108,255,.4);color:var(--accent);background:#fff}
+.backup-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bk-block{background:rgba(91,108,255,.06);border:1px solid rgba(91,108,255,.14);border-radius:12px;padding:13px 14px;margin-bottom:14px}
+.bk-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0}
+.bk-row .k{color:#6b7290}
+.bk-row .v{font-weight:650;font-size:12px}
+.bk-row .v.warn{color:#d97706}
+.bk-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.bk-actions button{
+  padding:13px 10px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  font-family:inherit;font-size:12.5px;font-weight:600;color:#3a4160;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:.15s;
+}
+.bk-actions button:hover{border-color:rgba(91,108,255,.45);color:var(--accent);background:#f8f9ff;transform:translateY(-1px)}
+.bk-actions button .ic{font-size:16px;line-height:1}
+.bk-actions button .d{font-size:10px;font-weight:400;color:#a2a8bd}
+.bk-tip{font-size:11px;color:#8a91a8;line-height:1.75;margin-top:12px}
+.bk-tip b{color:#5c6482;font-weight:650}
+.bk-drop{
+  border:1.5px dashed rgba(91,108,255,.35);border-radius:12px;padding:18px 12px;text-align:center;
+  font-size:12px;color:#8a91a8;cursor:pointer;transition:.15s;margin-bottom:10px;
+}
+.bk-drop:hover,.bk-drop.over{background:rgba(91,108,255,.06);border-color:var(--accent);color:var(--accent)}
+
+/* ============ 响应式 ============ */
+.mask{position:fixed;inset:0;background:rgba(20,26,50,.3);z-index:25;display:none}
+.mask.show{display:block}
+
+@media(max-width:1080px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .feed{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .sidebar{left:-264px;width:248px;transition:left .26s ease}
+  .sidebar.open{left:0;box-shadow:20px 0 60px -20px rgba(30,36,80,.35)}
+  .main{margin-left:0}
+  .topbar{
+    display:flex;align-items:center;gap:11px;padding:13px 16px;position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .menu-btn{border:none;background:rgba(27,32,54,.05);width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;color:#3a4160}
+  .topbar strong{font-size:14.5px;font-weight:650}
+  .wrap{padding:16px 14px 90px}
+  .g2,.g-idea{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr;gap:10px}
+  .kcol{min-height:auto}
+  .hero-right{text-align:left}
+  .hero-right .pill-row{justify-content:flex-start}
+  .fab{width:54px;height:54px;right:14px;bottom:14px}
+  .panel{right:14px;bottom:78px;width:calc(100vw - 28px);max-width:320px}
+  .p-card .acts,.topic .acts{opacity:1}
+}
+@media(max-width:520px){
+  .stats{grid-template-columns:1fr 1fr;gap:9px}
+  .stat-card{padding:12px;gap:9px}
+  .stat-card .num{font-size:19px}
+  .card{padding:15px 14px}
+  .page-head h2{font-size:19px}
+  .hero{gap:16px}
+  .hero-num{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="bg"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5b6cff"/><stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16M4 12h10M4 17h6"/>
+      </svg>
+    </div>
+    <div>
+      <h1 id="brandName">产品经理工作台</h1>
+      <div class="tiny" id="brandSub">AI · 工具类产品</div>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nav-item active" data-page="daily">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.6v3.6M16 2.6v3.6M3 9.6h18"/><path d="M8.5 14h2M13.5 14h2M8.5 17.4h2"/></svg>
+      <span>每日计划</span>
+    </div>
+    <div class="nav-item" data-page="project">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="7.2" height="9" rx="2"/><rect x="13.8" y="3.5" width="7.2" height="6" rx="2"/><rect x="3" y="15.5" width="7.2" height="5" rx="2"/><rect x="13.8" y="12.5" width="7.2" height="8" rx="2"/></svg>
+      <span>项目看板</span>
+    </div>
+    <div class="nav-item" data-page="idea">
+      <svg viewBox="0 0 24 24"><path d="M9.2 17.6h5.6M10.3 20.6h3.4"/><path d="M12 3.2a6.2 6.2 0 0 0-3.6 11.2c.4.3.6.7.6 1.2v.5h6v-.5c0-.5.2-.9.6-1.2A6.2 6.2 0 0 0 12 3.2Z"/></svg>
+      <span>灵感与需求</span>
+    </div>
+    <div class="nav-item" data-page="hot">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l6.2-4.4"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/></svg>
+      <span>竞品雷达</span>
+    </div>
+    <div class="nav-item" data-page="ai">
+      <svg viewBox="0 0 24 24"><path d="M4.2 5.6A2.4 2.4 0 0 1 6.6 3.2H19v14.4H6.6a2.4 2.4 0 0 0-2.4 2.4Z"/><path d="M4.2 5.6v14.4"/><path d="M8.6 7.8h6.2M8.6 11h4"/></svg>
+      <span>AI 学习</span>
+    </div>
+    <div class="nav-item" data-page="aes">
+      <svg viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h1.4a4.8 4.8 0 0 0 4.8-4.8c0-3.8-4-6.8-8.8-6.8Z"/><circle cx="8.2" cy="10.2" r="1.1"/><circle cx="12" cy="7.8" r="1.1"/><circle cx="15.8" cy="10.2" r="1.1"/></svg>
+      <span>设计审美</span>
+    </div>
+    <div class="nav-item" data-page="psy">
+      <svg viewBox="0 0 24 24"><path d="M9.6 3.6a3 3 0 0 0-3 3 3 3 0 0 0-1.4 5.5 3 3 0 0 0 1.4 5.3 3 3 0 0 0 3 2.6V3.6Z"/><path d="M14.4 3.6a3 3 0 0 1 3 3 3 3 0 0 1 1.4 5.5 3 3 0 0 1-1.4 5.3 3 3 0 0 1-3 2.6V3.6Z"/></svg>
+      <span>用户心理</span>
+    </div>
+  </nav>
+  <div class="side-foot">
+    <button class="backup-btn" id="backupBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      备份与恢复
+    </button>
+    <div class="row1"><span class="live"></span><span>本地存储 · 无需登录</span></div>
+    <p id="footField">数据只存在这台设备的浏览器里</p>
+  </div>
+</aside>
+
+<div class="mask" id="mask"></div>
+
+<main class="main">
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <strong id="topTitle">每日计划</strong>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ========== 1. 每日计划 ========== -->
+    <section class="page active" id="page-daily">
+      <div class="page-head">
+        <div>
+          <h2>每日计划</h2>
+          <p class="sub" id="dailySub"></p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost sm" id="dailyReset">重置今日</button>
+        </div>
+      </div>
+
+      <div class="glass card hero">
+        <div class="hero-left">
+          <div id="dailyRing"></div>
+          <div>
+            <div class="hero-num"><span id="dailyDone">0</span><span class="hero-of"> / <span id="dailyTotal">0</span></span></div>
+            <div class="muted" style="margin-top:4px">今日已完成</div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="pill-row">
+            <span class="badge" id="streakBadge">连续打卡 0 天</span>
+            <span class="badge soft">固定任务每日自动重置</span>
+          </div>
+          <p class="hero-note" id="dailyNote"></p>
+        </div>
+      </div>
+
+      <div class="glass card">
+        <div class="card-head">
+          <h3>今日任务</h3>
+          <span class="muted" id="dailyCount"></span>
+        </div>
+        <div id="planList"></div>
+        <div class="add-row">
+          <input id="planInput" placeholder="加一件今天要做的事…（回车即可添加）">
+          <button class="btn" id="planAdd">添加</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 2. 项目看板 ========== -->
+    <section class="page" id="page-project">
+      <div class="page-head">
+        <div>
+          <h2>项目看板</h2>
+          <p class="sub">拖动卡片切换状态，点标题改进度与里程碑</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="projAdd">+ 新建项目</button>
+        </div>
+      </div>
+      <div class="stats" id="projStats"></div>
+      <div class="kanban" id="kanban"></div>
+    </section>
+
+    <!-- ========== 3. 灵感与需求 ========== -->
+    <section class="page" id="page-idea">
+      <div class="page-head">
+        <div>
+          <h2>灵感与需求</h2>
+          <p class="sub" id="ideaSub">用户的一句话、一个别扭的交互、一个可能的增长点</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost sm" id="ideaExport">导出 .md</button>
+        </div>
+      </div>
+      <div class="g-idea">
+        <div class="glass card">
+          <div class="card-head"><h3>记一条</h3><span class="muted" id="ideaDate"></span></div>
+          <textarea id="ideaInput" placeholder="例：新用户在空白输入框前停留 40s 还不知道能问什么，缺一个「示例问题」入口。"></textarea>
+          <div class="tagpick" id="ideaTags"></div>
+          <div class="add-row">
+            <span class="muted" id="ideaLen">0 字</span>
+            <button class="btn" id="ideaSave" style="margin-left:auto">保存</button>
+          </div>
+        </div>
+        <div class="glass card">
+          <div class="card-head"><h3>需求池</h3><span class="muted" id="ideaTotal"></span></div>
+          <input id="ideaSearch" placeholder="搜索内容或标签…" style="margin-bottom:10px">
+          <div id="ideaList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 4. 竞品雷达 ========== -->
+    <section class="page" id="page-hot">
+      <div class="page-head">
+        <div>
+          <h2>竞品雷达</h2>
+          <p class="sub" id="hotSub"></p>
+        </div>
+        <div class="head-actions">
+          <span class="badge soft" id="hotTime"></span>
+          <button class="btn ghost sm" id="hotRefresh">刷新</button>
+        </div>
+      </div>
+      <div class="filters" id="hotFilters"></div>
+      <div class="feed" id="hotList"></div>
+    </section>
+
+    <!-- ========== 5. AI 学习 ========== -->
+    <section class="page" id="page-ai">
+      <div class="page-head">
+        <div>
+          <h2>AI 学习</h2>
+          <p class="sub">日报看趋势，课程补结构，打卡保持手感</p>
+        </div>
+        <div class="head-actions">
+          <span class="badge soft" id="aiDate"></span>
+        </div>
+      </div>
+      <div class="stats" id="aiStats"></div>
+      <div class="g2">
+        <div class="glass card">
+          <div class="card-head">
+            <h3>AI 日报</h3>
+            <button class="btn ghost sm" id="newsRefresh">换一批</button>
+          </div>
+          <div class="newslist" id="newsList"></div>
+          <div class="muted" style="margin-top:10px;font-size:10.5px">示例数据 · 可在 CONFIG 中接入你自己的信息源</div>
+        </div>
+        <div class="glass card">
+          <div class="card-head">
+            <h3>课程进度</h3>
+            <button class="btn ghost sm" id="courseAdd">+ 课程</button>
+          </div>
+          <div id="courseList"></div>
+          <div class="cal-wrap">
+            <div class="card-head" style="margin-bottom:8px">
+              <h3 class="sm-h" style="margin:0">学习打卡</h3>
+              <span class="muted" id="calMonth"></span>
+            </div>
+            <div class="cal" id="studyCal"></div>
+            <div class="cal-legend">
+              <span><i style="background:linear-gradient(135deg,#5b6cff,#8b5cf6)"></i>达标 ≥30 分钟</span>
+              <span><i style="background:rgba(27,32,54,.07)"></i>未达标</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 6. 设计审美 ========== -->
+    <section class="page" id="page-aes">
+      <div class="page-head">
+        <div>
+          <h2>设计审美</h2>
+          <p class="sub">每天吃一种风格，攒够能和设计师对话的词汇</p>
+        </div>
+        <div class="head-actions">
+          <span class="badge" id="aesStreak">本月打卡 0 天</span>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="glass card">
+          <div class="card-head"><h3>今日风格</h3><span class="muted" id="aesDate"></span></div>
+          <div id="aesMain"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="aesShuffle">换一个</button>
+            <button class="btn ghost sm" id="aesFav">收藏</button>
+            <button class="btn ghost sm" id="aesCheck">今日已学</button>
+          </div>
+        </div>
+        <div class="glass card">
+          <div class="card-head"><h3>我的风格库</h3><span class="muted" id="aesFavCount"></span></div>
+          <div id="aesFavList"></div>
+          <div class="cal-wrap">
+            <div class="card-head" style="margin-bottom:8px">
+              <h3 class="sm-h" style="margin:0">审美打卡</h3>
+              <span class="muted" id="aesCalMonth"></span>
+            </div>
+            <div class="cal" id="aesCal"></div>
+          </div>
+        </div>
+      </div>
+      <div class="glass card">
+        <div class="card-head"><h3>风格探索</h3><span class="muted">输入关键词，比如「留白」「撞色」「移动端」</span></div>
+        <input id="aesSearch" placeholder="搜索风格、特征、适用场景…" style="margin-bottom:10px">
+        <div class="chips" id="aesChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+    </section>
+
+    <!-- ========== 7. 用户心理 ========== -->
+    <section class="page" id="page-psy">
+      <div class="page-head">
+        <div>
+          <h2>用户心理</h2>
+          <p class="sub">把心理学变成产品语言：为什么用户会这样用</p>
+        </div>
+        <div class="head-actions">
+          <span class="badge soft" id="psyDate"></span>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="glass card">
+          <div class="card-head">
+            <h3>今日洞察</h3>
+            <span class="muted" id="psyReadState"></span>
+          </div>
+          <div id="psyToday"></div>
+          <div class="feeling">
+            <textarea id="psyFeeling" placeholder="一句感悟：这个洞察能怎么用到我的产品上？"></textarea>
+            <div class="add-row">
+              <button class="btn ghost sm" id="psyRead">标记已读</button>
+              <button class="btn" id="psySaveFeeling" style="margin-left:auto">保存感悟</button>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+            <h3 class="sm-h">历史日报</h3>
+            <div class="timeline" id="psyHistory"></div>
+          </div>
+        </div>
+        <div class="glass card">
+          <div class="card-head">
+            <h3>知识体系</h3>
+            <button class="btn ghost sm" id="topicAdd">+ 主题</button>
+          </div>
+          <div id="topicList"></div>
+          <div class="muted" style="margin-top:10px;font-size:10.5px">每个主题可以记笔记、书摘、视频链接，形成自己的判断框架</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<button class="fab" id="overviewBtn" title="今日总览">
+  <svg width="52" height="52" viewBox="0 0 52 52">
+    <circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="3.4"/>
+    <circle id="fabRing" cx="26" cy="26" r="21" fill="none" stroke="#fff" stroke-width="3.4"
+      stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="131.9"
+      transform="rotate(-90 26 26)" style="transition:stroke-dashoffset .5s"/>
+  </svg>
+  <span class="pct" id="fabPct">0%</span>
+</button>
+<div class="panel" id="overviewPanel"></div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modal">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="x" id="modalClose">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================
+   产品经理工作台 · 单文件版
+   所有数据存在浏览器 localStorage，键名前缀 pmwb_
+   ========================================================== */
+
+const CONFIG = {
+  brand: "产品经理工作台",
+  sub: "AI · 工具类产品",
+  // 每日固定任务：每天自动重置
+  fixedTasks: [
+    "体验 1 个新的 AI 工具，写 3 行结论",
+    "过一遍核心数据（留存 / 调用量 / 转化）",
+    "跟进需求池，确认 P0 进度",
+    "写或改一份 PRD / 原型"
+  ],
+  // 默认项目，可自行增删
+  projects: [
+    { name: "AI 助手对话链路重构", status: "doing", prio: "P0", progress: 45, note: "需求评审 12/02" },
+    { name: "智能搜索入口灰度", status: "doing", prio: "P1", progress: 70, note: "灰度 20% → 50%" },
+    { name: "Agent 编排能力调研", status: "todo", prio: "P1", progress: 10, note: "本周出竞品对比" },
+    { name: "多模态输入内测", status: "todo", prio: "P2", progress: 0, note: "等模型配额" },
+    { name: "计费与额度体系升级", status: "done", prio: "P0", progress: 100, note: "已全量" },
+    { name: "新版设置页信息架构", status: "doing", prio: "P2", progress: 55, note: "可用性测试中" }
+  ],
+  courses: [
+    { name: "AI 产品方法论", target: 180 },
+    { name: "Prompt 与上下文工程", target: 150 },
+    { name: "Agent 与工作流设计", target: 200 }
+  ],
+  ideaTags: ["用户洞察", "交互体验", "增长", "商业化", "技术可行", "竞品观察"]
+};
+
+/* ---------------- 基础工具 ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const K = "pmwb_";
+const DB = {
+  get(k, d) { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { localStorage.removeItem(K + k); }
+};
+const pad = n => String(n).padStart(2, "0");
+const dstr = (d = new Date()) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => dstr();
+const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const cnDate = s => { const d = new Date(s.replace(/-/g, "/")); return s + " · " + WEEK[d.getDay()]; };
+const hhmm = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function pick(arr, seed, n) {
+  const out = [], used = new Set(); let i = hash(seed) % arr.length;
+  while (out.length < Math.min(n, arr.length)) {
+    if (!used.has(i)) { used.add(i); out.push(arr[i]); }
+    i = (i + 1) % arr.length;
+  }
+  return out;
+}
+function addDays(s, n) { const d = new Date(s.replace(/-/g, "/")); d.setDate(d.getDate() + n); return dstr(d); }
+
+/* ---------------- 通用组件 ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function ringHTML(pct, size = 92, stroke = 7, showTxt = true) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - clamp(pct, 0, 100) / 100);
+  return '<div class="ring-wrap" style="width:' + size + 'px;height:' + size + 'px">' +
+    '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+      '<circle class="bg" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke-width="' + stroke + '"/>' +
+      '<circle class="fg" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke-width="' + stroke +
+        '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+    '</svg>' + (showTxt ? '<div class="ring-txt">' + Math.round(pct) + '<small>%</small></div>' : '') + '</div>';
+}
+function openModal(cfg) {
+  $("#modalTitle").textContent = cfg.title || "";
+  $("#modalBody").innerHTML = cfg.body || "";
+  $("#modalFoot").innerHTML = cfg.foot || "";
+  $("#modal").style.maxWidth = (cfg.width || 420) + "px";
+  $("#modalMask").classList.add("show");
+  if (cfg.onMount) cfg.onMount();
+}
+function closeModal() {
+  $("#modalMask").classList.remove("show");
+  if (T.timer) { clearInterval(T.timer); T.timer = null; }
+  T.left = -1;
+}
+function confirmDlg(title, msg, onOk) {
+  openModal({
+    title, body: '<p style="font-size:13px;line-height:1.85;color:#5c6482">' + msg + "</p>",
+    foot: '<button class="btn ghost" id="dlgNo">取消</button><button class="btn danger" id="dlgYes">确认删除</button>',
+    onMount() {
+      $("#dlgNo").onclick = closeModal;
+      $("#dlgYes").onclick = () => { closeModal(); onOk(); };
+    }
+  });
+}
+const SEL_STYLE = 'width:100%;padding:10px 12px;border-radius:11px;border:1px solid rgba(27,32,54,.08);background:#fff;font-family:inherit;font-size:13.5px;color:#1b2036;outline:none';
+
+/* ==========================================================
+   1. 每日计划
+   ========================================================== */
+function loadPlan() {
+  let p = DB.get("plan", null);
+  if (!p || p.date !== today()) {
+    p = { date: today(), tasks: CONFIG.fixedTasks.map(t => ({ id: uid(), text: t, fixed: true, done: false })) };
+    DB.set("plan", p);
+  }
+  return p;
+}
+function savePlan(p) {
+  DB.set("plan", p);
+  const h = DB.get("planHist", {});
+  h[p.date] = { done: p.tasks.filter(t => t.done).length, total: p.tasks.length };
+  DB.set("planHist", h);
+}
+function streakDays() {
+  const h = DB.get("planHist", {});
+  let d = new Date(), n = 0;
+  if (!h[dstr(d)] || h[dstr(d)].done === 0) d.setDate(d.getDate() - 1);
+  while (h[dstr(d)] && h[dstr(d)].done > 0) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderDaily() {
+  const p = loadPlan();
+  const done = p.tasks.filter(t => t.done).length, total = p.tasks.length;
+  const pct = total ? done / total * 100 : 0;
+
+  $("#dailySub").textContent = cnDate(p.date);
+  $("#dailyRing").innerHTML = ringHTML(pct, 92, 7);
+  $("#dailyDone").textContent = done;
+  $("#dailyTotal").textContent = total;
+  $("#dailyCount").textContent = "共 " + total + " 项 · 已完成 " + done + " 项";
+  const st = streakDays();
+  $("#streakBadge").textContent = "连续打卡 " + st + " 天";
+
+  let note;
+  if (!total) note = "今天还没有任务，加一件最小的事就能启动。";
+  else if (done === 0) note = "先挑最容易的一件开始，启动比计划完美更重要。";
+  else if (pct < 50) note = "已经开张了。把最硬的那件事放在注意力最好的时段。";
+  else if (pct < 100) note = "过半了，收尾的阻力比启动小得多。";
+  else note = "今天的任务清空了。剩下的时间留给想清楚，而不是做完。";
+  $("#dailyNote").textContent = note;
+
+  $("#planList").innerHTML = p.tasks.length ? p.tasks.map(t =>
+    '<div class="todo ' + (t.done ? "done" : "") + '" data-id="' + t.id + '">' +
+      '<div class="cb">' + (t.done ? "✓" : "") + "</div>" +
+      '<div class="txt">' + esc(t.text) + "</div>" +
+      (t.fixed ? '<span class="tag">固定</span>' : '<span class="tag accent">自定义</span>') +
+      '<div class="del" title="删除">✕</div>' +
+    "</div>"
+  ).join("") : '<div class="empty">今天还没有任务<br>在下面输入框加一条试试</div>';
+}
+function bindDaily() {
+  $("#planList").onclick = e => {
+    const row = e.target.closest(".todo"); if (!row) return;
+    const p = loadPlan(), id = row.dataset.id;
+    if (e.target.classList.contains("del")) {
+      p.tasks = p.tasks.filter(t => t.id !== id);
+    } else {
+      const t = p.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+    }
+    savePlan(p); renderDaily(); renderOverview();
+  };
+  const add = () => {
+    const el = $("#planInput"), v = el.value.trim(); if (!v) return;
+    const p = loadPlan(); p.tasks.push({ id: uid(), text: v, fixed: false, done: false });
+    savePlan(p); el.value = ""; renderDaily(); renderOverview();
+  };
+  $("#planAdd").onclick = add;
+  $("#planInput").onkeydown = e => { if (e.key === "Enter") add(); };
+  $("#dailyReset").onclick = () => confirmDlg("重置今日计划", "会清空今天手动添加的任务，固定任务恢复为未完成。确定吗？", () => {
+    DB.del("plan"); renderDaily(); renderOverview(); toast("今日计划已重置");
+  });
+}
+
+/* ==========================================================
+   2. 项目看板
+   ========================================================== */
+const COLS = [
+  { k: "todo", t: "未开始", c: "#c3c8de" },
+  { k: "doing", t: "进行中", c: "#5b6cff" },
+  { k: "done", t: "已完成", c: "#10b981" }
+];
+const PRIO_CLS = { P0: "danger", P1: "warn", P2: "" };
+function loadProjects() {
+  let p = DB.get("projects", null);
+  if (!p) {
+    p = CONFIG.projects.map(x => Object.assign({ id: uid(), created: today() }, x));
+    DB.set("projects", p);
+  }
+  return p;
+}
+function renderProjects() {
+  const list = loadProjects();
+  const doing = list.filter(x => x.status === "doing").length;
+  const done = list.filter(x => x.status === "done").length;
+  const avg = list.length ? Math.round(list.reduce((a, b) => a + (b.progress || 0), 0) / list.length) : 0;
+
+  $("#projStats").innerHTML = [
+    { n: list.length, l: "全部项目", r: avg },
+    { n: doing, l: "进行中" },
+    { n: done, l: "已完成" },
+    { n: list.filter(x => x.prio === "P0" && x.status !== "done").length, l: "P0 在推进" }
+  ].map(s =>
+    '<div class="glass stat-card">' + (s.r != null ? ringHTML(s.r, 42, 4, false) : "") +
+      '<div><div class="num">' + s.n + "</div><div class=\"lbl\">" + s.l + "</div></div></div>"
+  ).join("");
+
+  $("#kanban").innerHTML = COLS.map(col => {
+    const items = list.filter(x => x.status === col.k);
+    return '<div class="kcol" data-status="' + col.k + '">' +
+      '<div class="kcol-head"><span class="t"><i class="dotc" style="background:' + col.c + '"></i>' + col.t +
+        ' <span class="n">' + items.length + "</span></span>" +
+        '<button class="add" data-add="' + col.k + '" title="新建">+</button></div>' +
+      (items.length ? items.map(p =>
+        '<div class="p-card" draggable="true" data-id="' + p.id + '">' +
+          '<div class="ttl" data-act="edit">' + esc(p.name) + "</div>" +
+          '<div class="metaline">' +
+            '<span class="tag ' + (PRIO_CLS[p.prio] || "") + '">' + p.prio + "</span>" +
+            (p.note ? '<span class="tag">' + esc(p.note) + "</span>" : "") +
+          "</div>" +
+          '<div class="bar"><i style="width:' + (p.progress || 0) + '%"></i></div>' +
+          '<div class="foot"><span class="d">' + (p.progress || 0) + "% · 建于 " + p.created.slice(5) + "</span>" +
+            '<span class="acts">' +
+              '<button class="icon-btn" data-act="edit" title="编辑">✎</button>' +
+              '<button class="icon-btn" data-act="del" title="删除">✕</button>' +
+            "</span></div>" +
+        "</div>"
+      ).join("") : '<div class="empty" style="padding:16px 4px;font-size:11.5px">拖动卡片到这里</div>') +
+      "</div>";
+  }).join("");
+}
+function openProjectModal(id, status) {
+  const list = loadProjects();
+  const p = id ? list.find(x => x.id === id) : { name: "", status: status || "todo", prio: "P1", progress: 0, note: "" };
+  openModal({
+    title: id ? "编辑项目" : "新建项目",
+    body:
+      '<div class="field"><label>项目名称</label><input id="mpName" value="' + esc(p.name) + '" placeholder="例如：AI 搜索入口改版"></div>' +
+      '<div class="field"><label>优先级</label><select id="mpPrio" style="' + SEL_STYLE + '">' +
+        ["P0", "P1", "P2"].map(v => '<option value="' + v + '"' + (p.prio === v ? " selected" : "") + ">" + v + "</option>").join("") +
+      "</select></div>" +
+      '<div class="field"><label>状态</label><select id="mpStatus" style="' + SEL_STYLE + '">' +
+        COLS.map(c => '<option value="' + c.k + '"' + (p.status === c.k ? " selected" : "") + ">" + c.t + "</option>").join("") +
+      "</select></div>" +
+      '<div class="field"><label>进度 <span id="mpPv" style="color:var(--accent);font-weight:600">' + (p.progress || 0) + "%</span></label>" +
+        '<input id="mpProg" type="range" min="0" max="100" step="5" value="' + (p.progress || 0) + '" style="padding:0;border:none;background:none;accent-color:#5b6cff"></div>' +
+      '<div class="field"><label>里程碑 / 备注</label><input id="mpNote" value="' + esc(p.note || "") + '" placeholder="如：需求评审 12/02"></div>',
+    foot: '<button class="btn ghost" id="mpCancel">取消</button><button class="btn" id="mpSave">保存</button>',
+    onMount() {
+      $("#mpProg").oninput = e => { $("#mpPv").textContent = e.target.value + "%"; };
+      $("#mpCancel").onclick = closeModal;
+      $("#mpSave").onclick = () => {
+        const name = $("#mpName").value.trim(); if (!name) return toast("项目名称不能为空");
+        const data = { name, prio: $("#mpPrio").value, status: $("#mpStatus").value, progress: +$("#mpProg").value, note: $("#mpNote").value.trim() };
+        const l = loadProjects();
+        if (id) { const x = l.find(y => y.id === id); Object.assign(x, data); }
+        else l.push(Object.assign({ id: uid(), created: today() }, data));
+        DB.set("projects", l); closeModal(); renderProjects(); renderOverview(); toast(id ? "项目已更新" : "项目已创建");
+      };
+    }
+  });
+}
+function bindProjects() {
+  const board = $("#kanban");
+  board.onclick = e => {
+    const addBtn = e.target.closest("[data-add]");
+    if (addBtn) return openProjectModal(null, addBtn.dataset.add);
+    const card = e.target.closest(".p-card"); if (!card) return;
+    const id = card.dataset.id;
+    if (e.target.closest('[data-act="del"]')) {
+      const p = loadProjects().find(x => x.id === id);
+      return confirmDlg("删除项目", "「" + esc(p.name) + "」会被永久移除，确定吗？", () => {
+        DB.set("projects", loadProjects().filter(x => x.id !== id)); renderProjects(); renderOverview(); toast("已删除");
+      });
+    }
+    if (e.target.closest('[data-act="edit"]')) openProjectModal(id);
+  };
+  board.addEventListener("dragstart", e => {
+    const c = e.target.closest(".p-card"); if (!c) return;
+    e.dataTransfer.setData("text/plain", c.dataset.id); e.dataTransfer.effectAllowed = "move";
+    setTimeout(() => c.classList.add("dragging"), 0);
+  });
+  board.addEventListener("dragend", e => {
+    const c = e.target.closest(".p-card"); if (c) c.classList.remove("dragging");
+    $$(".kcol", board).forEach(k => k.classList.remove("over"));
+  });
+  board.addEventListener("dragover", e => {
+    const col = e.target.closest(".kcol"); if (!col) return;
+    e.preventDefault(); col.classList.add("over");
+  });
+  board.addEventListener("dragleave", e => {
+    const col = e.target.closest(".kcol"); if (col) col.classList.remove("over");
+  });
+  board.addEventListener("drop", e => {
+    const col = e.target.closest(".kcol"); if (!col) return;
+    e.preventDefault(); col.classList.remove("over");
+    const id = e.dataTransfer.getData("text/plain"); if (!id) return;
+    const l = loadProjects(), x = l.find(y => y.id === id); if (!x) return;
+    const st = col.dataset.status;
+    x.status = st;
+    if (st === "done") x.progress = 100;
+    if (st === "todo" && x.progress === 100) x.progress = 0;
+    DB.set("projects", l); renderProjects(); renderOverview();
+    toast("已移到「" + COLS.find(c => c.k === st).t + "」");
+  });
+  $("#projAdd").onclick = () => openProjectModal(null, "todo");
+}
+
+/* ==========================================================
+   3. 灵感与需求
+   ========================================================== */
+let pickedTags = [];
+function loadIdeas() { return DB.get("ideas", []); }
+function renderIdeaTags() {
+  $("#ideaTags").innerHTML = CONFIG.ideaTags.map(t =>
+    '<span class="chip' + (pickedTags.includes(t) ? " on" : "") + '" data-t="' + t + '">' + t + "</span>"
+  ).join("");
+  $$("#ideaTags .chip").forEach(c => c.onclick = () => {
+    const t = c.dataset.t;
+    pickedTags = pickedTags.includes(t) ? pickedTags.filter(x => x !== t) : pickedTags.concat(t);
+    renderIdeaTags();
+  });
+}
+function renderIdeas() {
+  const list = loadIdeas();
+  const q = ($("#ideaSearch").value || "").trim().toLowerCase();
+  const filtered = list.slice().reverse().filter(i => !q ||
+    i.text.toLowerCase().includes(q) || (i.tags || []).join(" ").toLowerCase().includes(q));
+
+  $("#ideaDate").textContent = cnDate(today());
+  $("#ideaTotal").textContent = "共 " + list.length + " 条" + (q ? " · 命中 " + filtered.length : "");
+  $("#ideaList").innerHTML = filtered.length ? filtered.map(i =>
+    '<div class="idea" data-id="' + i.id + '">' +
+      '<div class="top"><span class="d">' + i.date + " " + i.time + "</span>" +
+        '<span class="x" data-act="del" style="cursor:pointer;color:#c2c7d6;font-size:13px">✕</span></div>' +
+      '<div class="txt">' + esc(i.text) + "</div>" +
+      ((i.tags && i.tags.length) ? '<div class="tags">' + i.tags.map(t => '<span class="tag accent">' + esc(t) + "</span>").join("") + "</div>" : "") +
+    "</div>"
+  ).join("") : '<div class="empty">' + (q ? "没有匹配的条目" : "还没有记录<br>左边写第一条，哪怕只有一句话") + "</div>";
+}
+function bindIdeas() {
+  renderIdeaTags();
+  $("#ideaInput").oninput = e => { $("#ideaLen").textContent = e.target.value.length + " 字"; };
+  $("#ideaSave").onclick = () => {
+    const v = $("#ideaInput").value.trim(); if (!v) return toast("先写点什么再保存");
+    const list = loadIdeas();
+    list.push({ id: uid(), date: today(), time: hhmm(), text: v, tags: pickedTags.slice() });
+    DB.set("ideas", list);
+    $("#ideaInput").value = ""; $("#ideaLen").textContent = "0 字"; pickedTags = []; renderIdeaTags();
+    renderIdeas(); renderOverview(); toast("已存进需求池");
+  };
+  $("#ideaSearch").oninput = renderIdeas;
+  $("#ideaList").onclick = e => {
+    if (!e.target.closest('[data-act="del"]')) return;
+    const box = e.target.closest(".idea");
+    confirmDlg("删除这条记录", "删除后无法恢复，确定吗？", () => {
+      DB.set("ideas", loadIdeas().filter(x => x.id !== box.dataset.id));
+      renderIdeas(); renderOverview(); toast("已删除");
+    });
+  };
+  $("#ideaExport").onclick = () => {
+    const list = loadIdeas();
+    if (!list.length) return toast("还没有可以导出的记录");
+    const md = "# 灵感与需求池\n\n> 导出于 " + today() + " · 共 " + list.length + " 条\n\n" +
+      list.map(i => "## " + i.date + " " + i.time + "\n\n" + i.text + "\n\n" +
+        ((i.tags && i.tags.length) ? "标签：" + i.tags.join("、") + "\n" : "")).join("\n---\n\n");
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "灵感与需求池-" + today() + ".md";
+    a.click(); URL.revokeObjectURL(a.href); toast("已导出 Markdown");
+  };
+}
+
+/* ==========================================================
+   4. 竞品雷达
+   ========================================================== */
+const HOT_POOL = [
+  { p: "Product Hunt", t: "把会议录音变成结构化需求文档的工具登顶", heat: "1.2w", reason: ["直击 PM 最痛的会后整理", "输入极简，输出可直接粘贴进 PRD", "演示视频 30 秒讲完价值"], tip: "找到你产品里「用户每次都要手工重做一遍」的环节，把它变成一键动作，这是最容易讲清楚的 AI 价值。", url: "#" },
+  { p: "Hacker News", t: "开源 Agent 框架支持「人类随时接管」后讨论量翻倍", heat: "860", reason: ["解决自动化不可控的恐惧", "展示失败回滚而非只讲成功", "面向开发者的真实场景"], tip: "给 AI 功能加一个「随时接管」的显式入口，比强调准确率更能降低用户的心理门槛。", url: "#" },
+  { p: "AI 工具榜", t: "AI 搜索类产品把「引用来源」做成可折叠侧栏", heat: "9.4k", reason: ["可信度前置，减少质疑", "侧栏不打断阅读主线", "可追溯性成为差异化"], tip: "在生成结果旁给出可展开的来源与置信提示，把「我不确定」变成可被接受的界面语言。", url: "#" },
+  { p: "小红书", t: "「我用 AI 把周报从 2 小时压到 15 分钟」笔记爆了", heat: "3.7w", reason: ["具体数字制造可信度", "痛点极其普遍", "可复制的操作步骤"], tip: "内容里放一个真实的前后耗时对比，比任何形容词都有说服力；产品里同理，用「节省了多少分钟」做价值锚点。", url: "#" },
+  { p: "X / 推特", t: "某产品把 onboarding 做成 3 步可完成任务", heat: "5.1k", reason: ["首屏即产生价值", "每步都有可见产出", "完成率数据公开"], tip: "把新手引导从「介绍功能」改成「完成任务」，第一步就让用户拿到一个属于他的结果。", url: "#" },
+  { p: "即刻", t: "小团队用 AI 做垂直行业助手的复盘帖", heat: "1.8k", reason: ["垂直场景切口小", "真实收入数据", "失败部分讲得坦诚"], tip: "与其做通用助手，不如先在一个高频、术语密集的垂直场景里做到「行内人觉得懂行」。", url: "#" },
+  { p: "Product Hunt", t: "AI 表格工具用「自然语言建表」拿到当日第一", heat: "2.1w", reason: ["把门槛降到一句话", "结果可立即编辑", "模板库降低冷启动"], tip: "把最复杂的配置项收进自然语言输入，同时保留手动编辑，让专业用户不失去掌控感。", url: "#" },
+  { p: "Hacker News", t: "讨论：AI 功能该不该有「关闭开关」", heat: "1.4k", reason: ["触及控制感与信任", "两派观点都很强", "影响付费决策"], tip: "给 AI 能力设计逐项开关，并把「关掉后产品仍然可用」写进说明，这是企业客户最在意的底线。", url: "#" },
+  { p: "AI 工具榜", t: "多模态输入框成为新一代产品标配", heat: "7.8k", reason: ["一次输入覆盖多种意图", "减少模式切换成本", "演示效果天然抓眼"], tip: "把「上传 / 拍照 / 语音 / 选文件」合并进同一个输入框，减少用户先想「我该点哪个按钮」的认知负担。", url: "#" },
+  { p: "小红书", t: "「AI 简历优化」类笔记的评论区全是真实需求", heat: "6.2w", reason: ["评论区自带需求文档", "场景极度具体", "效果可自我验证"], tip: "去高热度内容的评论区找原话，那些抱怨句式（「要是能…就好了」）就是最好的需求描述。", url: "#" }
+];
+let hotSeed = 0, hotPlatform = "全部";
+function hotData() {
+  const snap = DB.get("hotSnap", null);
+  if (snap && snap.date === today() && snap.seed === hotSeed) return snap.items;
+  const items = pick(HOT_POOL, today() + "#" + hotSeed, 6);
+  DB.set("hotSnap", { date: today(), seed: hotSeed, items, time: hhmm() });
+  return items;
+}
+function renderHot() {
+  const items = hotData();
+  const snap = DB.get("hotSnap", {});
+  const plats = ["全部"].concat(Array.from(new Set(HOT_POOL.map(x => x.p))));
+  $("#hotSub").textContent = "每日 14:00 自动刷新 · 共 " + items.length + " 条 · 示例数据";
+  $("#hotTime").textContent = "更新于 " + (snap.time || hhmm());
+  $("#hotFilters").innerHTML = plats.map(p =>
+    '<span class="chip' + (p === hotPlatform ? " on" : "") + '" data-p="' + p + '">' + p + "</span>"
+  ).join("");
+  $$("#hotFilters .chip").forEach(c => c.onclick = () => { hotPlatform = c.dataset.p; renderHot(); });
+
+  const shown = items.filter(x => hotPlatform === "全部" || x.p === hotPlatform);
+  $("#hotList").innerHTML = shown.length ? shown.map((h, i) => {
+    const rank = items.indexOf(h) + 1;
+    return '<div class="glass hot-card">' +
+      '<div class="rank">#' + rank + "</div>" +
+      '<div class="src">' + esc(h.p) + ' · 热度 ' + esc(h.heat) + "</div>" +
+      '<div class="ttl">' + esc(h.t) + "</div>" +
+      '<div class="sec">为什么它值得看</div><ul>' + h.reason.map(r => "<li>" + esc(r) + "</li>").join("") + "</ul>" +
+      '<div class="sec">可借鉴到我的产品</div><div class="tip">' + esc(h.tip) + "</div>" +
+      '<div class="foot"><span class="link" data-url="' + esc(h.url) + '">查看原链接 →</span>' +
+        '<button class="btn ghost sm" data-add-idea="' + i + '">加入需求池</button></div>' +
+    "</div>";
+  }).join("") : '<div class="empty">这个平台今天没有抓到条目，换一个筛选看看</div>';
+
+  $$("#hotList .link").forEach(a => a.onclick = () => {
+    if (a.dataset.url && a.dataset.url !== "#") window.open(a.dataset.url, "_blank");
+    else toast("示例数据，接入真实源后这里会跳转原文");
+  });
+  $$("#hotList [data-add-idea]").forEach(b => b.onclick = () => {
+    const h = shown[+b.dataset.addIdea];
+    const list = loadIdeas();
+    list.push({ id: uid(), date: today(), time: hhmm(), text: "【竞品观察】" + h.t + "\n可借鉴：" + h.tip, tags: ["竞品观察"] });
+    DB.set("ideas", list); renderIdeas(); renderOverview(); toast("已加入需求池");
+  });
+  renderOverview();
+}
+function bindHot() {
+  $("#hotRefresh").onclick = () => {
+    hotSeed++; DB.del("hotSnap"); renderHot(); toast("已刷新今日雷达");
+  };
+}
+
+/* ==========================================================
+   5. AI 学习
+   ========================================================== */
+const NEWS_POOL = [
+  { t: "新一代推理模型开放 API，长上下文成本下降约 40%", s: "模型动态" },
+  { t: "主流 Agent 框架支持并行工具调用，复杂任务耗时减半", s: "工程实践" },
+  { t: "论文：用小模型蒸馏 + 检索，在垂直问答上逼近大模型", s: "论文" },
+  { t: "AI 产品开始把「可解释引用」作为默认交互", s: "产品观察" },
+  { t: "端侧推理芯片功耗创新低，离线助手场景被重新讨论", s: "硬件" },
+  { t: "提示词工程正在被「上下文工程」替代：结构化优于措辞", s: "方法论" },
+  { t: "AI 搜索的 CPC 成本首次低于传统搜索关键词", s: "商业化" },
+  { t: "开源多模态模型支持视频帧级理解，剪辑类工具跟进", s: "模型动态" },
+  { t: "调研：67% 的用户会关闭「主动弹出」的 AI 建议", s: "用户研究" },
+  { t: "工具调用协议趋于统一，跨平台 Agent 互通成为可能", s: "标准" },
+  { t: "AI 功能定价从「按席位」转向「按结果计费」的讨论升温", s: "商业化" },
+  { t: "团队复盘：AI 功能失败的三个共同原因是需求错位", s: "复盘" },
+  { t: "新评测基准发布，重点考察多步任务中的错误恢复能力", s: "评测" },
+  { t: "语音交互延迟进入 300ms 内，实时对话体验明显改善", s: "体验" }
+];
+function loadCourses() {
+  let c = DB.get("courses", null);
+  if (!c) { c = CONFIG.courses.map(x => ({ id: uid(), name: x.name, target: x.target, minutes: DB.get("cm_" + x.name, 0) || 0, last: "—" })); DB.set("courses", c); }
+  return c;
+}
+function coursePct(c) { return clamp(Math.round((c.minutes || 0) / (c.target || 1) * 100), 0, 100); }
+function studyMap() { return DB.get("studyMin", {}); }
+function renderAI() {
+  const courses = loadCourses();
+  const map = studyMap();
+  const todayMin = map[today()] || 0;
+  const avg = courses.length ? Math.round(courses.reduce((a, c) => a + coursePct(c), 0) / courses.length) : 0;
+  let st = 0, d = new Date();
+  if (!(map[dstr(d)] >= 30)) d.setDate(d.getDate() - 1);
+  while (map[dstr(d)] >= 30) { st++; d.setDate(d.getDate() - 1); }
+  const monthDays = Object.keys(map).filter(k => k.slice(0, 7) === today().slice(0, 7) && map[k] >= 30).length;
+
+  $("#aiDate").textContent = cnDate(today());
+  $("#aiStats").innerHTML =
+    '<div class="glass stat-card">' + ringHTML(Math.min(100, todayMin / 30 * 100), 44, 4) +
+      '<div><div class="num">' + todayMin + '<span style="font-size:12px;color:#a8aec4;font-weight:500"> /30 分钟</span></div><div class="lbl">今日学习</div></div></div>' +
+    '<div class="glass stat-card"><div><div class="num">' + st + '</div><div class="lbl">连续达标天数</div></div></div>' +
+    '<div class="glass stat-card"><div><div class="num">' + courses.length + '</div><div class="lbl">进行中的课程</div></div></div>' +
+    '<div class="glass stat-card"><div><div class="num">' + monthDays + '</div><div class="lbl">本月达标天数</div></div></div>';
+
+  const news = DB.get("newsToday", null);
+  const list = (news && news.date === today()) ? news.items : null;
+  const items = list || pick(NEWS_POOL, today() + "#" + DB.get("newsSeed", 0), 7);
+  if (!list) DB.set("newsToday", { date: today(), items });
+  $("#newsList").innerHTML = items.map(n =>
+    '<div class="news-item"><div class="ttl">' + esc(n.t) + "</div>" +
+      '<div class="meta"><span class="s">' + esc(n.s) + " · " + today().slice(5) + "</span>" +
+      '<span class="link" style="font-size:11px">原文 →</span></div></div>'
+  ).join("");
+  $$("#newsList .link").forEach(a => a.onclick = () => toast("示例数据，接入信息源后可跳转"));
+
+  $("#courseList").innerHTML = courses.length ? courses.map(c =>
+    '<div class="course" data-id="' + c.id + '">' +
+      '<div class="top"><span class="nm">' + esc(c.name) + "</span>" +
+        '<span class="muted">' + coursePct(c) + "%</span></div>" +
+      '<div class="bar"><i style="width:' + coursePct(c) + '%"></i></div>' +
+      '<div class="foot"><span class="d">' + (c.minutes || 0) + " / " + c.target + ' 分钟 · 上次 ' + (c.last || "—") + "</span>" +
+        '<span class="acts"><button class="icon-btn" data-act="study" title="开始学习">▶</button>' +
+        '<button class="icon-btn" data-act="edit" title="调整进度">✎</button>' +
+        '<button class="icon-btn" data-act="del" title="删除">✕</button></span></div>' +
+    "</div>"
+  ).join("") : '<div class="empty">还没有课程，添加一门开始学</div>';
+
+  $("#calMonth").textContent = today().slice(0, 7);
+  $("#studyCal").innerHTML = calHTML(map, k => (map[k] || 0) >= 30);
+  $("#courseList").onclick = e => {
+    const card = e.target.closest(".course"); if (!card) return;
+    const id = card.dataset.id;
+    if (e.target.closest('[data-act="study"]')) return openTimer(id);
+    if (e.target.closest('[data-act="edit"]')) return editCourse(id);
+    if (e.target.closest('[data-act="del"]')) {
+      confirmDlg("删除课程", "课程与已记录的时长会一起移除，确定吗？", () => {
+        DB.set("courses", loadCourses().filter(x => x.id !== id)); renderAI(); renderOverview(); toast("已删除");
+      });
+    }
+  };
+  renderOverview();
+}
+function calHTML(map, isOn) {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+  const offset = (first.getDay() + 6) % 7;
+  let h = ["一", "二", "三", "四", "五", "六", "日"].map(d => '<div class="hd">' + d + "</div>").join("");
+  for (let i = 0; i < offset; i++) h += '<div class="d pad"></div>';
+  for (let d = 1; d <= days; d++) {
+    const key = y + "-" + pad(m + 1) + "-" + pad(d);
+    const cls = "d" + (isOn(key) ? " on" : "") + (key === today() ? " today" : "");
+    h += '<div class="' + cls + '">' + d + "</div>";
+  }
+  return h;
+}
+function editCourse(id) {
+  const c = loadCourses().find(x => x.id === id); if (!c) return;
+  openModal({
+    title: "调整学习进度",
+    body: '<div class="field"><label>课程名称</label><input id="ecName" value="' + esc(c.name) + '"></div>' +
+      '<div class="field"><label>已学分钟数</label><input id="ecMin" type="number" min="0" value="' + (c.minutes || 0) + '"></div>' +
+      '<div class="field"><label>目标分钟数</label><input id="ecTarget" type="number" min="10" value="' + c.target + '"></div>',
+    foot: '<button class="btn ghost" id="ecCancel">取消</button><button class="btn" id="ecSave">保存</button>',
+    onMount() {
+      $("#ecCancel").onclick = closeModal;
+      $("#ecSave").onclick = () => {
+        const l = loadCourses(), x = l.find(y => y.id === id);
+        x.name = $("#ecName").value.trim() || x.name;
+        x.minutes = Math.max(0, +$("#ecMin").value || 0);
+        x.target = Math.max(10, +$("#ecTarget").value || 100);
+        DB.set("courses", l); closeModal(); renderAI(); toast("进度已更新");
+      };
+    }
+  });
+}
+/* 学习计时器 */
+const T = { timer: null, left: -1, total: 0, courseId: null };
+function openTimer(id) {
+  const c = loadCourses().find(x => x.id === id); if (!c) return;
+  T.courseId = id; T.left = -1;
+  openModal({
+    title: "学习计时 · " + c.name, width: 400,
+    body: '<div class="timer-wrap"><div id="tmRing">' + ringHTML(0, 128, 9) + "</div>" +
+      '<div class="timer-time" id="tmTime">--:--</div>' +
+      '<div class="muted" id="tmHint">选一个时长，开始专注</div>' +
+      '<div class="dur-pick" id="tmPick">' +
+        ['<button data-m="10">10 分钟</button>', '<button data-m="20">20 分钟</button>', '<button data-m="30">30 分钟</button>'].join("") +
+      "</div></div>",
+    foot: '<button class="btn ghost" id="tmClose">关闭</button>',
+    onMount() {
+      $("#tmClose").onclick = closeModal;
+      $$("#tmPick button").forEach(b => b.onclick = () => startTimer(+b.dataset.m));
+    }
+  });
+}
+function startTimer(min) {
+  T.total = min * 60; T.left = T.total;
+  $("#tmPick").style.display = "none";
+  $("#tmHint").textContent = "保持专注，随时可以暂停";
+  $("#modalFoot").innerHTML = '<button class="btn ghost" id="tmPause">暂停</button><button class="btn" id="tmDone">结束并计入</button>';
+  $("#tmPause").onclick = togglePause;
+  $("#tmDone").onclick = () => finishTimer(false);
+  paintTimer();
+  T.timer = setInterval(() => {
+    T.left--;
+    paintTimer();
+    if (T.left <= 0) finishTimer(true);
+  }, 1000);
+}
+function paintTimer() {
+  const elapsed = T.total - T.left;
+  const pct = T.total ? elapsed / T.total * 100 : 0;
+  $("#tmRing").innerHTML = ringHTML(pct, 128, 9);
+  const m = Math.floor(Math.max(0, T.left) / 60), s = Math.max(0, T.left) % 60;
+  $("#tmTime").textContent = pad(m) + ":" + pad(s);
+}
+function togglePause() {
+  const btn = $("#tmPause");
+  if (T.timer) {
+    clearInterval(T.timer); T.timer = null; btn.textContent = "继续"; $("#tmHint").textContent = "已暂停";
+  } else {
+    btn.textContent = "暂停"; $("#tmHint").textContent = "保持专注，随时可以暂停";
+    T.timer = setInterval(() => {
+      T.left--; paintTimer();
+      if (T.left <= 0) finishTimer(true);
+    }, 1000);
+  }
+}
+function finishTimer(natural) {
+  if (T.timer) { clearInterval(T.timer); T.timer = null; }
+  const spent = natural ? Math.round(T.total / 60) : clamp(Math.round((T.total - T.left) / 60), 0, 999);
+  if (spent <= 0) { closeModal(); return toast("不到 1 分钟，这次先不记录"); }
+  const l = loadCourses(), c = l.find(x => x.id === T.courseId);
+  if (c) { c.minutes = (c.minutes || 0) + spent; c.last = today().slice(5); }
+  DB.set("courses", l);
+  const map = studyMap();
+  map[today()] = (map[today()] || 0) + spent;
+  DB.set("studyMin", map);
+  closeModal(); renderAI(); toast("已记录 " + spent + " 分钟，今天累计 " + map[today()] + " 分钟");
+}
+function bindAI() {
+  $("#newsRefresh").onclick = () => {
+    DB.set("newsSeed", (DB.get("newsSeed", 0) || 0) + 1);
+    DB.del("newsToday"); renderAI(); toast("日报已换一批");
+  };
+  $("#courseAdd").onclick = () => {
+    openModal({
+      title: "添加课程",
+      body: '<div class="field"><label>课程名称</label><input id="ncName" placeholder="例如：模型评测与选型"></div>' +
+        '<div class="field"><label>目标时长（分钟）</label><input id="ncTarget" type="number" min="10" value="120"></div>',
+      foot: '<button class="btn ghost" id="ncCancel">取消</button><button class="btn" id="ncSave">添加</button>',
+      onMount() {
+        $("#ncCancel").onclick = closeModal;
+        $("#ncSave").onclick = () => {
+          const n = $("#ncName").value.trim(); if (!n) return toast("课程名称不能为空");
+          const l = loadCourses();
+          l.push({ id: uid(), name: n, target: Math.max(10, +$("#ncTarget").value || 120), minutes: 0, last: "—" });
+          DB.set("courses", l); closeModal(); renderAI(); toast("课程已添加");
+        };
+      }
+    });
+  };
+}
+
+/* ==========================================================
+   6. 设计审美
+   ========================================================== */
+const STYLES = [
+  { name: "极简主义", feat: "大量留白、单一焦点、无多余装饰", colors: ["#111111", "#ffffff", "#e8e8e8", "#6b6b6b"], font: "Inter / 思源黑体 Regular", scene: "工具型产品、品牌官网", tools: "Figma、Vercel 设计规范", tags: ["留白", "克制", "工具"] },
+  { name: "玻璃拟态", feat: "半透明层叠、背景模糊、轻投影", colors: ["#5b6cff", "#ffffff", "#cfe0ff", "#8b5cf6"], font: "系统无衬线", scene: "仪表盘、AI 工具界面", tools: "Figma Glass 插件", tags: ["模糊", "层次", "仪表盘"] },
+  { name: "瑞士国际主义", feat: "严格网格、无衬线、左对齐、强层级", colors: ["#ff3b30", "#111111", "#ffffff", "#f2f2f2"], font: "Helvetica / Akzidenz", scene: "数据看板、说明书式页面", tools: "Grid 系统、Gridlock", tags: ["网格", "排版", "信息密度"] },
+  { name: "新拟态", feat: "同色系浮雕、内外阴影、柔和触感", colors: ["#e6e9f2", "#ffffff", "#c3c8d6", "#5b6cff"], font: "圆润无衬线（Nunito）", scene: "设置面板、可点击控件", tools: "Neumorphism.io", tags: ["阴影", "触感", "控件"] },
+  { name: "孟菲斯", feat: "几何色块、波点、撞色与不规则排列", colors: ["#ff6b6b", "#4ecdc4", "#ffe66d", "#1a1a1a"], font: "圆体 / 手写风", scene: "活动页、年轻化产品", tools: "Canva、Figma 图案填充", tags: ["撞色", "几何", "活动"] },
+  { name: "暗黑霓虹", feat: "深底、高饱和霓虹、发光描边", colors: ["#0a0a1a", "#ff2e97", "#00e5ff", "#7c3aed"], font: "等宽 / 未来感字体", scene: "开发者工具、AI 控制台", tools: "Raycast 官网案例", tags: ["暗色", "霓虹", "开发者"] },
+  { name: "杂志编辑风", feat: "大字标题、分栏正文、图文强对比", colors: ["#111111", "#f7f3ec", "#c8452f", "#3a3a3a"], font: "衬线标题 + 无衬线正文", scene: "内容产品、深度报道页", tools: "Readymag、Medium", tags: ["衬线", "分栏", "内容"] },
+  { name: "日式侘寂", feat: "低饱和大地色、自然肌理、不对称留白", colors: ["#d9d2c5", "#8a7f6d", "#f4f1ea", "#4a463f"], font: "明朝体 / 细黑体", scene: "生活方式产品、品牌故事", tools: "Pinterest 情绪板", tags: ["低饱和", "肌理", "留白"] },
+  { name: "Bento 便当格", feat: "模块化方格、信息块并列、圆角统一", colors: ["#ffffff", "#f2f4f8", "#5b6cff", "#10b981"], font: "系统无衬线", scene: "个人主页、功能总览页", tools: "Apple 官网、Figma Auto Layout", tags: ["模块化", "并列", "总览"] },
+  { name: "复古像素", feat: "像素化边缘、有限色板、硬阴影", colors: ["#2b2b3d", "#f5c542", "#e8554e", "#5ac8fa"], font: "像素字体（Press Start）", scene: "游戏化功能、彩蛋页", tools: "Aseprite、Pixel It", tags: ["像素", "游戏化", "色板"] }
+];
+let aesIdx = hash(today()) % STYLES.length;
+let aesQuery = "";
+function renderAes() {
+  const s = STYLES[aesIdx];
+  $("#aesDate").textContent = cnDate(today());
+  $("#aesMain").innerHTML =
+    '<div class="aes-hero"><h3>' + s.name + "</h3><div class=\"feat\">" + s.feat + "</div>" +
+      '<div class="swatch">' + s.colors.map(c => '<i style="background:' + c + '" title="' + c + '"></i>').join("") + "</div>" +
+      '<div class="aes-row"><span class="k">字体</span><span class="v">' + s.font + "</span></div>" +
+      '<div class="aes-row"><span class="k">适用</span><span class="v">' + s.scene + "</span></div>" +
+      '<div class="aes-row"><span class="k">参考</span><span class="v">' + s.tools + "</span></div>" +
+      '<div class="tagpick" style="margin-top:10px">' + s.tags.map(t => '<span class="tag accent">' + t + "</span>").join("") + "</div>" +
+    "</div>";
+
+  const fav = DB.get("aesFav", []);
+  $("#aesFavCount").textContent = fav.length + " 个";
+  $("#aesFavList").innerHTML = fav.length ? fav.map(n =>
+    '<div class="fav-item"><span>' + esc(n) + '</span><span class="x" data-n="' + esc(n) + '">✕</span></div>'
+  ).join("") : '<div class="empty" style="padding:14px 4px;font-size:11.5px">收藏后留在这里，方便快速回看</div>';
+  $$("#aesFavList .x").forEach(x => x.onclick = () => {
+    DB.set("aesFav", DB.get("aesFav", []).filter(n => n !== x.dataset.n)); renderAes(); toast("已移除收藏");
+  });
+
+  const rec = DB.get("aesCheck", {});
+  $("#aesCal").innerHTML = calHTML(rec, k => !!rec[k]);
+  $("#aesCalMonth").textContent = today().slice(0, 7);
+  const monthCnt = Object.keys(rec).filter(k => k.slice(0, 7) === today().slice(0, 7)).length;
+  $("#aesStreak").textContent = "本月打卡 " + monthCnt + " 天";
+
+  const q = aesQuery.toLowerCase();
+  const hits = STYLES.filter(x => !q || (x.name + x.feat + x.scene + x.tags.join("")).toLowerCase().includes(q));
+  $("#aesChips").innerHTML = hits.length ? hits.map(x =>
+    '<span class="chip' + (STYLES[aesIdx].name === x.name ? " on" : "") + '" data-n="' + x.name + '">' + x.name + "</span>"
+  ).join("") : '<span class="muted">没有匹配的风格，换个关键词试试</span>';
+  $$("#aesChips .chip").forEach(c => c.onclick = () => {
+    aesIdx = STYLES.findIndex(x => x.name === c.dataset.n); renderAes();
+  });
+}
+function bindAes() {
+  $("#aesShuffle").onclick = () => { aesIdx = (aesIdx + 1) % STYLES.length; renderAes(); };
+  $("#aesFav").onclick = () => {
+    const fav = DB.get("aesFav", []), n = STYLES[aesIdx].name;
+    if (fav.includes(n)) return toast("已经在风格库里了");
+    fav.push(n); DB.set("aesFav", fav); renderAes(); toast("已收藏「" + n + "」");
+  };
+  $("#aesCheck").onclick = () => {
+    const rec = DB.get("aesCheck", {});
+    if (rec[today()]) return toast("今天已经打过卡了");
+    rec[today()] = STYLES[aesIdx].name; DB.set("aesCheck", rec); renderAes(); renderOverview(); toast("今日审美已打卡");
+  };
+  $("#aesSearch").oninput = e => { aesQuery = e.target.value.trim(); renderAes(); };
+}
+
+/* ==========================================================
+   7. 用户心理
+   ========================================================== */
+const REPORTS = [
+  { t: "给情绪命名，强度就会下降", b: "当你能准确说出「我现在是焦虑还是委屈」，情绪的强度往往会下降。这叫情绪标注（affect labeling）。产品里同理：把模糊的报错改成具体的状态说明，用户的挫败感会明显变低。", q: "你的产品现在有哪些「说不清发生了什么」的瞬间？", tag: "情绪标注" },
+  { t: "人只记得高峰和结尾", b: "峰终定律：用户对一段体验的评价，主要取决于最强烈的那个瞬间和结束时的感受，而不是平均质量。所以首屏的一次惊喜，和退出前的最后一次反馈，权重远高于中间的所有细节。", q: "你的产品最高峰的那一刻在哪？结尾停在什么感受上？", tag: "峰终定律" },
+  { t: "选择越多，行动越少", b: "选择过载会让决策成本超过收益预期。AI 产品尤其危险：一次给出十个建议，用户往往一个都不用。把选项收敛到 2–3 个，并给出默认推荐，转化会更好。", q: "哪些页面一次性给了用户过多选项？", tag: "选择过载" },
+  { t: "人厌恶失去，胜过喜欢得到", b: "损失厌恶让「避免损失」的驱动力约是「获得收益」的两倍。这也是为什么「你的草稿将在 3 天后删除」比「升级可保存草稿」更有效——但用多了会透支信任。", q: "你在用哪种动机推动用户？会不会过度？", tag: "损失厌恶" },
+  { t: "用户看别人怎么做，再决定自己怎么做", b: "社会认同在陌生场景里作用最强。新功能最大的阻力常常不是难用，而是「不知道别人是不是也这么用」。适度展示使用人数、示例内容、他人结果，能显著降低首次尝试的心理门槛。", q: "你的新功能有没有给出「别人也在用」的信号？", tag: "社会认同" },
+  { t: "心流需要清晰的目标和即时反馈", b: "心流出现的三个条件：目标清晰、反馈即时、难度与能力匹配。AI 助手最容易破坏的是「反馈即时」——一次生成要等 20 秒，注意力就断了。用流式输出和过程提示把等待切成小段。", q: "你的等待时间里，用户在看着什么？", tag: "心流" }
+];
+function psyReport(dateStr) { return REPORTS[hash("psy" + dateStr) % REPORTS.length]; }
+function renderPsy() {
+  const r = psyReport(today());
+  const read = DB.get("psyRead", {}), feel = DB.get("psyFeel", {});
+  $("#psyDate").textContent = cnDate(today());
+  $("#psyReadState").textContent = read[today()] ? "已读" : "未读";
+  $("#psyToday").innerHTML =
+    '<div class="psy-hero"><div class="d">' + today() + " · " + r.tag + "</div>" +
+      "<h3>" + esc(r.t) + "</h3><p>" + esc(r.b) + "</p>" +
+      '<div class="qs">想一想：' + esc(r.q) + "</div></div>";
+  $("#psyFeeling").value = feel[today()] || "";
+
+  let h = "";
+  for (let i = 1; i <= 5; i++) {
+    const d = addDays(today(), -i), x = psyReport(d);
+    h += '<div class="tl-item" data-d="' + d + '">' +
+      '<div class="d">' + d + " · " + WEEK[new Date(d.replace(/-/g, "/")).getDay()] + "</div>" +
+      '<div class="t">' + esc(x.t) + '<span class="tag' + (read[d] ? " ok" : "") + '">' + (read[d] ? "已读" : "未读") + "</span></div>" +
+      '<div class="b" style="display:none">' + esc(x.b) + "</div>" +
+    "</div>";
+  }
+  $("#psyHistory").innerHTML = h;
+  $$("#psyHistory .t").forEach(t => t.onclick = () => {
+    const b = t.parentElement.querySelector(".b");
+    b.style.display = b.style.display === "none" ? "block" : "none";
+  });
+
+  const topics = DB.get("psyTopics", null);
+  if (!topics) {
+    const seed = ["认知负荷", "决策疲劳", "损失厌恶", "社会认同", "心流", "可用性启发式"];
+    DB.set("psyTopics", seed.map(n => ({ id: uid(), name: n, note: "" })));
+  }
+  const list = DB.get("psyTopics", []);
+  $("#topicList").innerHTML = list.length ? list.map(x =>
+    '<div class="topic" data-id="' + x.id + '"><div class="h"><span class="n">' + esc(x.name) + "</span>" +
+      '<span class="acts"><button class="icon-btn" data-act="note" title="编辑笔记">✎</button>' +
+      '<button class="icon-btn" data-act="del" title="删除">✕</button></span></div>' +
+      (x.note ? '<div class="note">' + esc(x.note) + "</div>" : '<div class="note" style="color:#b7bccd">还没有笔记</div>') +
+    "</div>"
+  ).join("") : '<div class="empty">还没有主题，先加一个你最想弄懂的概念</div>';
+}
+function bindPsy() {
+  $("#psyRead").onclick = () => {
+    const read = DB.get("psyRead", {});
+    if (read[today()]) return toast("今天已经标记过了");
+    read[today()] = true; DB.set("psyRead", read); renderPsy(); renderOverview(); toast("已标记已读");
+  };
+  $("#psySaveFeeling").onclick = () => {
+    const v = $("#psyFeeling").value.trim();
+    if (!v) return toast("先写一句感悟");
+    const f = DB.get("psyFeel", {}); f[today()] = v; DB.set("psyFeel", f);
+    const read = DB.get("psyRead", {}); read[today()] = true; DB.set("psyRead", read);
+    renderPsy(); renderOverview(); toast("感悟已保存");
+  };
+  $("#topicAdd").onclick = () => {
+    openModal({
+      title: "添加主题",
+      body: '<div class="field"><label>概念 / 主题</label><input id="tpName" placeholder="例如：锚定效应"></div>' +
+        '<div class="field"><label>第一句笔记（可选）</label><input id="tpNote" placeholder="一句话说明它和产品的关系"></div>',
+      foot: '<button class="btn ghost" id="tpCancel">取消</button><button class="btn" id="tpSave">添加</button>',
+      onMount() {
+        $("#tpCancel").onclick = closeModal;
+        $("#tpSave").onclick = () => {
+          const n = $("#tpName").value.trim(); if (!n) return toast("主题名称不能为空");
+          const l = DB.get("psyTopics", []);
+          l.push({ id: uid(), name: n, note: $("#tpNote").value.trim() });
+          DB.set("psyTopics", l); closeModal(); renderPsy(); toast("已添加");
+        };
+      }
+    });
+  };
+  $("#topicList").onclick = e => {
+    const card = e.target.closest(".topic"); if (!card) return;
+    const id = card.dataset.id, l = DB.get("psyTopics", []), x = l.find(y => y.id === id);
+    if (e.target.closest('[data-act="del"]')) {
+      return confirmDlg("删除主题", "「" + esc(x.name) + "」和它的笔记都会被移除。", () => {
+        DB.set("psyTopics", l.filter(y => y.id !== id)); renderPsy(); toast("已删除");
+      });
+    }
+    if (e.target.closest('[data-act="note"]')) {
+      openModal({
+        title: "笔记 · " + x.name,
+        body: '<div class="field"><label>笔记 / 书摘 / 链接</label><textarea id="tnNote" style="min-height:120px">' + esc(x.note) + "</textarea></div>",
+        foot: '<button class="btn ghost" id="tnCancel">取消</button><button class="btn" id="tnSave">保存</button>',
+        onMount() {
+          $("#tnCancel").onclick = closeModal;
+          $("#tnSave").onclick = () => {
+            x.note = $("#tnNote").value.trim(); DB.set("psyTopics", l); closeModal(); renderPsy(); toast("笔记已保存");
+          };
+        }
+      });
+    }
+  };
+}
+
+/* ==========================================================
+   今日总览
+   ========================================================== */
+function overviewData() {
+  const plan = loadPlan(), pd = plan.tasks.filter(t => t.done).length, pt = plan.tasks.length;
+  const projs = loadProjects(), projDone = projs.filter(x => x.status === "done").length;
+  const ideas = loadIdeas().filter(i => i.date === today()).length;
+  const map = studyMap(), mins = map[today()] || 0;
+  const aesOn = !!DB.get("aesCheck", {})[today()];
+  const psyOn = !!DB.get("psyRead", {})[today()];
+  const hot = DB.get("hotSnap", null);
+  const hotOk = hot && hot.date === today();
+
+  const items = [
+    { l: "计划完成", v: pd + "/" + pt, ok: pt > 0 && pd === pt, p: "page-daily" },
+    { l: "项目完成", v: projDone + "/" + projs.length, ok: projs.length > 0 && projDone === projs.length, p: "page-project" },
+    { l: "今日灵感", v: ideas + " 条", ok: ideas > 0, p: "page-idea" },
+    { l: "竞品雷达", v: hotOk ? "已更新" : "待刷新", ok: !!hotOk, p: "page-hot" },
+    { l: "AI 学习", v: mins + " 分钟", ok: mins >= 30, p: "page-ai" },
+    { l: "审美打卡", v: aesOn ? "已学" : "未学", ok: aesOn, p: "page-aes" },
+    { l: "心理日报", v: psyOn ? "已读" : "未读", ok: psyOn, p: "page-psy" }
+  ];
+  const ratios = [
+    pt ? pd / pt : 0,
+    projs.length ? projDone / projs.length : 0,
+    Math.min(ideas / 3, 1),
+    hotOk ? 1 : 0,
+    Math.min(mins / 30, 1),
+    aesOn ? 1 : 0,
+    psyOn ? 1 : 0
+  ];
+  const overall = Math.round(ratios.reduce((a, b) => a + b, 0) / ratios.length * 100);
+  return { items, overall };
+}
+function renderOverview() {
+  const { items, overall } = overviewData();
+  const pctEl = $("#fabPct"); if (pctEl) pctEl.textContent = overall + "%";
+  const ring = $("#fabRing");
+  if (ring) ring.setAttribute("stroke-dashoffset", (131.9 * (1 - overall / 100)).toFixed(1));
+  const panel = $("#overviewPanel");
+  if (panel) panel.innerHTML = "<h3>今日总览</h3><div class=\"pd\">" + cnDate(today()) + " · 完成度 " + overall + "%</div>" +
+    items.map(i =>
+      '<div class="ov-item"><span class="l"><i class="dotc" style="background:' + (i.ok ? "#10b981" : "#d8dbe8") + '"></i>' + i.l + "</span>" +
+        '<span class="v' + (i.ok ? "" : " dim") + '">' + i.v + "</span></div>"
+    ).join("") +
+    '<div style="margin-top:12px"><div class="ov-bar" style="width:100%"><i style="width:' + overall + '%"></i></div></div>';
+  $$(".ov-item", panel).forEach((el, idx) => el.onclick = () => {
+    const target = items[idx].p;
+    navigate(target.replace("page-", ""));
+    panel.classList.remove("show");
+  });
+}
+
+/* ==========================================================
+   备份与恢复
+   ========================================================== */
+const BK_APP = "pm-workbench";
+const BK_VER = 1;
+
+function bkKeys() { return Object.keys(localStorage).filter(k => k.indexOf(K) === 0); }
+function bkStats() {
+  let bytes = 0, n = 0;
+  bkKeys().forEach(k => { bytes += (k.length + (localStorage.getItem(k) || "").length) * 2; n++; });
+  return { bytes, n };
+}
+function fsize(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+  return (b / 1048576).toFixed(2) + " MB";
+}
+function lastBackupText() {
+  const ts = DB.get("lastBackup", 0);
+  if (!ts) return { t: "从未备份", warn: true };
+  const d = Math.floor((Date.now() - ts) / 86400000);
+  const dd = new Date(ts);
+  const s = dstr(dd) + " " + pad(dd.getHours()) + ":" + pad(dd.getMinutes());
+  return { t: s + (d > 0 ? "（" + d + " 天前）" : "（今天）"), warn: d >= 7 };
+}
+function buildBackup() {
+  const keys = {};
+  bkKeys().forEach(k => {
+    try { keys[k.slice(K.length)] = JSON.parse(localStorage.getItem(k)); }
+    catch (e) { keys[k.slice(K.length)] = localStorage.getItem(k); }
+  });
+  return {
+    app: BK_APP, version: BK_VER,
+    exportedAt: new Date().toISOString(),
+    counts: {
+      projects: (keys.projects || []).length,
+      ideas: (keys.ideas || []).length,
+      courses: (keys.courses || []).length,
+      topics: (keys.psyTopics || []).length
+    },
+    keys
+  };
+}
+function downloadJSON(obj, name) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function openBackup() {
+  const st = bkStats(), lb = lastBackupText();
+  openModal({
+    title: "备份与恢复", width: 460,
+    body:
+      '<div class="bk-block">' +
+        '<div class="bk-row"><span class="k">数据条数</span><span class="v">' + st.n + " 项</span></div>" +
+        '<div class="bk-row"><span class="k">占用空间</span><span class="v">' + fsize(st.bytes) + "</span></div>" +
+        '<div class="bk-row"><span class="k">上次备份</span><span class="v' + (lb.warn ? " warn" : "") + '">' + esc(lb.t) + "</span></div>" +
+      "</div>" +
+      '<div class="bk-actions">' +
+        '<button id="bkExport"><span class="ic">⬇</span>导出备份<span class="d">存到网盘或本机</span></button>' +
+        '<button id="bkImport"><span class="ic">⬆</span>导入恢复<span class="d">从备份文件还原</span></button>' +
+      "</div>" +
+      '<div class="bk-drop" id="bkDrop">把备份的 .json 文件拖到这里，或点击选择文件</div>' +
+      '<input type="file" id="bkFile" accept="application/json,.json" style="display:none">' +
+      '<div class="bk-tip">' +
+        "<b>导出</b>会生成一个 JSON 文件，包含全部七个页面的数据（任务、项目、灵感、课程进度、收藏、笔记）。" +
+        "建议存到网盘，每周一次。<br><br>" +
+        "<b>导入</b>会用文件内容<b>覆盖</b>当前全部数据，用于换电脑、换浏览器或误清缓存后恢复。" +
+      "</div>",
+    foot: '<button class="btn ghost" id="bkClose">关闭</button>',
+    onMount() {
+      $("#bkClose").onclick = closeModal;
+      $("#bkExport").onclick = () => {
+        downloadJSON(buildBackup(), "工作台备份-" + today() + "-" + hhmm().replace(":", "") + ".json");
+        DB.set("lastBackup", Date.now());
+        closeModal(); toast("备份文件已下载，请保存到网盘");
+      };
+      const pick = () => $("#bkFile").click();
+      $("#bkImport").onclick = pick;
+      $("#bkDrop").onclick = pick;
+      $("#bkFile").onchange = e => { if (e.target.files[0]) readBackupFile(e.target.files[0]); };
+      const drop = $("#bkDrop");
+      ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+      ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+      drop.addEventListener("drop", e => {
+        const f = e.dataTransfer.files[0]; if (f) readBackupFile(f);
+      });
+    }
+  });
+}
+function readBackupFile(file) {
+  if (!/\.json$/i.test(file.name) && file.type !== "application/json") return toast("请选择 .json 备份文件");
+  if (file.size > 5 * 1024 * 1024) return toast("文件过大，可能不是备份文件");
+  const r = new FileReader();
+  r.onload = () => {
+    let obj;
+    try { obj = JSON.parse(r.result); } catch (e) { return toast("文件解析失败，不是有效的备份"); }
+    if (!obj || obj.app !== BK_APP || !obj.keys) return toast("这不是本工作台的备份文件");
+    const c = obj.counts || {};
+    const summary = "项目 " + (c.projects || 0) + " 个 · 灵感 " + (c.ideas || 0) + " 条 · 课程 " + (c.courses || 0) + " 门 · 心理主题 " + (c.topics || 0) + " 个";
+    const when = obj.exportedAt ? new Date(obj.exportedAt).toLocaleString("zh-CN") : "未知时间";
+    openModal({
+      title: "确认恢复备份", width: 440,
+      body:
+        '<div class="bk-block">' +
+          '<div class="bk-row"><span class="k">备份时间</span><span class="v">' + esc(when) + "</span></div>" +
+          '<div class="bk-row"><span class="k">包含内容</span><span class="v" style="font-weight:500;font-size:11.5px">' + esc(summary) + "</span></div>" +
+        "</div>" +
+        '<p style="font-size:12.5px;line-height:1.85;color:#5c6482">恢复后，当前浏览器里已有的数据会被<b>完全覆盖</b>，且无法撤销。如果现在的数据还有用，请先导出一次。</p>',
+      foot: '<button class="btn ghost" id="rsCancel">取消</button><button class="btn danger" id="rsOk">确认覆盖</button>',
+      onMount() {
+        $("#rsCancel").onclick = () => openBackup();
+        $("#rsOk").onclick = () => {
+          bkKeys().forEach(k => localStorage.removeItem(k));
+          Object.keys(obj.keys).forEach(k => {
+            const v = obj.keys[k];
+            localStorage.setItem(K + k, typeof v === "string" ? v : JSON.stringify(v));
+          });
+          DB.set("lastBackup", Date.now());
+          closeModal(); rerenderAll();
+          toast("已恢复 " + Object.keys(obj.keys).length + " 项数据");
+        };
+      }
+    });
+  };
+  r.onerror = () => toast("读取文件失败");
+  r.readAsText(file, "utf-8");
+}
+function rerenderAll() {
+  aesIdx = hash(today()) % STYLES.length;
+  hotSeed = 0; pickedTags = [];
+  renderIdeaTags();
+  renderDaily(); renderProjects(); renderIdeas();
+  renderHot(); renderAI(); renderAes(); renderPsy();
+  renderOverview();
+}
+
+/* ==========================================================
+   导航 / 初始化
+   ========================================================== */
+function navigate(page) {
+  $$("#nav .nav-item").forEach(n => n.classList.toggle("active", n.dataset.page === page));
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+  const nav = $('#nav .nav-item[data-page="' + page + '"]');
+  if (nav) $("#topTitle").textContent = nav.textContent.trim();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  closeDrawer();
+}
+function openDrawer() { $("#sidebar").classList.add("open"); $("#mask").classList.add("show"); }
+function closeDrawer() { $("#sidebar").classList.remove("open"); $("#mask").classList.remove("show"); }
+function bindNav() {
+  $$("#nav .nav-item").forEach(el => el.onclick = () => navigate(el.dataset.page));
+  $("#menuBtn").onclick = openDrawer;
+  $("#mask").onclick = closeDrawer;
+  $("#backupBtn").onclick = openBackup;
+  $("#overviewBtn").onclick = e => {
+    e.stopPropagation(); renderOverview(); $("#overviewPanel").classList.toggle("show");
+  };
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#overviewPanel") && !e.target.closest("#overviewBtn")) $("#overviewPanel").classList.remove("show");
+  });
+  $("#modalMask").onclick = e => { if (e.target.id === "modalMask") closeModal(); };
+  $("#modalClose").onclick = closeModal;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeModal(); $("#overviewPanel").classList.remove("show"); }
+  });
+}
+function checkIdeaReminder() {
+  const h = new Date().getHours();
+  if (h < 20) return;
+  if (sessionStorage.getItem("pmwb_idea_remind")) return;
+  const has = loadIdeas().some(i => i.date === today());
+  if (!has) {
+    sessionStorage.setItem("pmwb_idea_remind", "1");
+    toast("今天还没有记录灵感哦，写下一条再收工？");
+  }
+}
+function init() {
+  $("#brandName").textContent = CONFIG.brand;
+  $("#brandSub").textContent = CONFIG.sub;
+  document.title = CONFIG.brand;
+
+  const p = loadPlan();
+  savePlan(p);
+
+  renderDaily(); bindDaily();
+  renderProjects(); bindProjects();
+  renderIdeas(); bindIdeas();
+  renderHot(); bindHot();
+  renderAI(); bindAI();
+  renderAes(); bindAes();
+  renderPsy(); bindPsy();
+  bindNav(); renderOverview();
+  checkIdeaReminder();
+  setInterval(checkIdeaReminder, 60000);
+
+  // 支持 ?p=daily 这类直达链接（PWA 快捷方式用）
+  const qp = new URLSearchParams(location.search).get("p");
+  if (qp && $("#page-" + qp)) navigate(qp);
+
+  // PWA：仅在 http(s) 下注册，file:// 打开时自动跳过
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+}
+init();
+</script>
+</body>
+</html>
